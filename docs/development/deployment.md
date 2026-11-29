@@ -39,7 +39,7 @@ docker run -p 8000:8000 \
 
 ## Free hosting on Render
 
-The live demo runs on a free **Render** web service, built straight from the repository's `Dockerfile`. Signing up with GitHub is free.
+The [live demo](https://coin-buddy.onrender.com) runs on a free **Render** web service, built straight from the repository's `Dockerfile`. Signing up with GitHub is free.
 
 | Free plan | |
 |---|---|

@@ -7,6 +7,8 @@ hide:
 
 <p class="hero">Crypto market signals from technical indicators and Reddit sentiment, plus an honest backtester that shows whether they actually work. No API keys and no paid services. Every dependency is free and open-source.</p>
 
+**Live demo: <https://coin-buddy.onrender.com>** (free server, so the first visit after a quiet spell takes about a minute to wake up).
+
 ![Coin Buddy markets dashboard](images/dashboard-dark.png){ .shot }
 
 !!! warning "Educational project"

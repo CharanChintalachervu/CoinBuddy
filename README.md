@@ -12,6 +12,8 @@ Coin Buddy pulls live candles from any of 100+ exchanges, scores Reddit sentimen
 
 ![Coin Buddy dashboard](docs/images/dashboard-dark.png)
 
+> 🌐 **Live demo: <https://coin-buddy.onrender.com>** (free server: the first visit after a quiet spell takes about a minute to wake up)
+>
 > 📖 **Documentation: <https://charanchintalachervu.github.io/CoinBuddy/>**
 >
 > A searchable docs website covering installation, every part of the dashboard, the maths behind each signal, the architecture, the API, a generated code reference, and how to extend it. It updates automatically on every push to `main`. To preview it locally: `pip install -e ".[docs]"`, then `mkdocs serve -a 127.0.0.1:8001`.
