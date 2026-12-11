@@ -520,8 +520,11 @@
   }
 
   // ------------------------------------------------------------------ insight cards
+  // A vote of 0 means either "reading isn't extreme enough" (neutral) or "no data" (abstains).
   function voteTag(v) {
-    return v === 1 ? "BUY" : v === -1 ? "SELL" : "—";
+    if (v.value === 1) return { cls: "BUY", label: "BUY" };
+    if (v.value === -1) return { cls: "SELL", label: "SELL" };
+    return /^no data/i.test(v.reason) ? { cls: "NODATA", label: "NO DATA" } : { cls: "NEUTRAL", label: "NEUTRAL" };
   }
 
   function renderSignal(s) {
@@ -542,8 +545,11 @@
       ${meter("Buy", s.buy_votes, "buy")}${meter("Sell", s.sell_votes, "sell")}
       <ul class="votes">${s.votes
         .map(
-          (v) => `<li class="vote"><span class="vote-tag ${voteTag(v.value)}">${voteTag(v.value)}</span>
-            <div><div class="vote-name">${esc(v.name)}</div><div class="vote-reason num">${esc(v.reason)}</div></div></li>`,
+          (v) => {
+            const tag = voteTag(v);
+            return `<li class="vote"><span class="vote-tag ${tag.cls}">${tag.label}</span>
+            <div><div class="vote-name">${esc(v.name)}</div><div class="vote-reason num">${esc(v.reason)}</div></div></li>`;
+          },
         )
         .join("")}</ul>`;
     $("#signal-meta").textContent = `${tfLabel(s.timeframe)} · closed ${fmtTime(s.candle_close_time)}`;
@@ -581,7 +587,7 @@
     const sent = s.sentiment;
     $("#sent-meta").textContent = sent.available ? `${sent.posts} posts · ${sent.model.toUpperCase()}` : "";
     if (!sent.available) {
-      body.innerHTML = `<p class="muted">Reddit is unreachable right now, so sentiment is sitting this vote out.</p>`;
+      body.innerHTML = `<p class="muted">Reddit didn't respond to this server, so sentiment is sitting this vote out. (Reddit often blocks shared cloud servers; the other indicators still vote.)</p>`;
       return;
     }
     const { sentiment_buy: buyT, sentiment_sell: sellT } = state.meta.thresholds;
@@ -647,9 +653,13 @@
   function resolveSymbol(input) {
     const raw = input.trim().toUpperCase();
     if (!raw) return null;
-    if (!state.markets.length) return raw.includes("/") ? raw : `${raw}/USDT`;
+    if (!state.markets.length) return raw.includes("/") ? raw : `${raw}/${quoteOf(state.meta.symbol)}`;
     if (state.marketSet.has(raw)) return raw;
     return state.markets.find((m) => m.startsWith(`${raw}/`)) || state.markets.find((m) => m.startsWith(raw)) || null;
+  }
+
+  function quoteOf(symbol) {
+    return symbol.split("/")[1] || "USDT";
   }
 
   function updateURL() {
@@ -1013,6 +1023,7 @@
     state.watch = saved.get("cb-watchlist", null) || [...m.watchlist];
 
     $("#exchange-pill").textContent = m.exchange;
+    $("#search").placeholder = `Search coins, e.g. ETH/${quoteOf(m.symbol)}`;
     $("#version").textContent = `v${m.version}`;
     $("#disclaimer").textContent = m.disclaimer;
     $("#bt-costs").textContent = `${(m.costs.fee * 100).toFixed(2)}% fees + ${(m.costs.slippage * 100).toFixed(2)}% slippage per side`;

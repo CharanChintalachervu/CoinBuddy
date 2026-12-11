@@ -229,7 +229,9 @@ def create_app(
         def load() -> list[str]:
             mkts = exchange_for(ex_id).load_markets()
             spot = [s for s, m in mkts.items() if m.get("spot") and m.get("active") is not False]
-            rank = {"USDT": 0, "USD": 1, "USDC": 2, "EUR": 3, "BTC": 4}
+            # The configured market's quote currency (USD on Coinbase, USDT on Binance) comes first,
+            # so typing "ETH" in search picks ETH/USD on Coinbase rather than ETH/USDT.
+            rank = {"USDT": 1, "USD": 2, "USDC": 3, "EUR": 4, "BTC": 5, base.market.symbol.split("/")[-1]: 0}
             return sorted(spot, key=lambda s: (rank.get(s.split("/")[-1], 9), s))
 
         return cache.get_or_set(("markets", ex_id), 3600, load)
@@ -435,13 +437,14 @@ def create_app(
             for r in df.to_dict("records")
         ]
 
-    @app.get("/api/health")
+    # HEAD too, so uptime monitors (which often send HEAD) get 200 instead of 405.
+    @app.api_route("/api/health", methods=["GET", "HEAD"])
     def health() -> dict:
         return {"status": "ok", "version": __version__}
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-    @app.get("/", include_in_schema=False)
+    @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 

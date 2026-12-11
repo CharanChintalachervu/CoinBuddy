@@ -180,3 +180,22 @@ def test_backtest_length_is_capped(tmp_path):
     assert c.get("/api/meta").json()["max_backtest_days"] == 90
     res = c.post("/api/backtest", json={"symbol": "BTC/USDT", "days": 365})
     assert res.status_code == 400 and "up to 90 days" in res.json()["detail"]
+
+
+def test_markets_list_the_configured_quote_first(tmp_path):
+    class UsdExchange(WebFakeExchange):
+        def load_markets(self):
+            return {s: {"spot": True, "active": True} for s in ("ETH/USDT", "ETH/USD", "BTC/USD", "BTC/USDT")}
+
+    df = make_ohlcv(300)
+    exchange = UsdExchange(df, now_ms=int(df.index[-1].value // 1_000_000), page=1000)
+    cfg = Config()
+    cfg.storage.database = str(tmp_path / "usd.db")
+    cfg.market.symbol = "BTC/USD"
+    c = TestClient(create_app(cfg, exchange_factory=lambda _id: exchange, sentiment_fetcher=lambda _c: None))
+    assert c.get("/api/markets").json() == ["BTC/USD", "ETH/USD", "BTC/USDT", "ETH/USDT"]
+
+
+def test_head_requests_for_uptime_monitors(client):
+    assert client.head("/").status_code == 200
+    assert client.head("/api/health").status_code == 200

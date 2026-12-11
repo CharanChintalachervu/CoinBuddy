@@ -10,7 +10,8 @@ WORKDIR /app
 # Install dependencies first, in their own layer, so code changes rebuild quickly.
 COPY pyproject.toml README.md ./
 COPY coin_buddy/__init__.py coin_buddy/__init__.py
-RUN pip install --upgrade pip && pip install .
+# The reddit extra (praw) is included so REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET work when set.
+RUN pip install --upgrade pip && pip install ".[reddit]"
 
 # The app runs from /app (python -m coin_buddy), not from site-packages, so it finds
 # its config files and writes data/ and models/ next to them.
